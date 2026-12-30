@@ -450,8 +450,8 @@ function CadenceSection({
 function habitHue(seed: string): number {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  // nudge away from muddy yellow-greens for legibility on dark
-  return [265, 210, 150, 330, 190, 42, 290][h % 7];
+  // tactical palette only — cyan / green / amber / steel / orange (no pastels)
+  return [195, 145, 42, 210, 160, 30, 185][h % 7];
 }
 
 // Streak → growth stage (0 seed … 4 bloom).
@@ -463,51 +463,33 @@ function plantStage(streak: number): number {
   return 4;
 }
 
-/** A little plant that grows with the streak; blooms in the habit's colour. */
+/** A segmented "level" core that charges up with the streak — lit from the
+ *  bottom, glowing brighter once today is logged. Tactical, not floral. */
 function HabitPlant({ stage, color, watered }: { stage: number; color: string; watered: boolean }) {
-  const leaf = "#5fb87a";
-  const stemTop = 30 - stage * 4; // taller as it grows
+  const lit = stage + 1; // 1 (seed) … 5 (maxed)
   return (
-    <svg viewBox="0 0 48 44" className="h-12 w-12" aria-hidden="true">
-      {/* pot */}
-      <path d="M15 34 L33 34 L31 43 L17 43 Z" fill={watered ? "#8a6b4f" : "#5f4c3a"} />
-      <rect x="13" y="31" width="22" height="4" rx="1.5" fill={watered ? "#9c7a59" : "#6f583f"} />
-      {/* soil */}
-      <ellipse cx="24" cy="32" rx="9" ry="2" fill="#3a2c1f" />
-      {stage === 0 ? (
-        <circle cx="24" cy="30" r="2" fill={leaf} opacity="0.8" />
-      ) : (
-        <>
-          {/* stem */}
-          <path d={`M24 32 L24 ${stemTop}`} stroke={leaf} strokeWidth="2" strokeLinecap="round" />
-          {/* leaves */}
-          {stage >= 1 && (
-            <>
-              <path d={`M24 ${stemTop + 6} q -8 -2 -10 -8 q 7 -1 10 6`} fill={leaf} />
-              <path d={`M24 ${stemTop + 10} q 8 -2 10 -8 q -7 -1 -10 6`} fill={leaf} opacity="0.9" />
-            </>
-          )}
-          {/* bud / bloom */}
-          {stage === 3 && <circle cx="24" cy={stemTop} r="3.5" fill={color} opacity="0.85" />}
-          {stage >= 4 && (
-            <g>
-              {[0, 72, 144, 216, 288].map((a) => (
-                <ellipse
-                  key={a}
-                  cx="24"
-                  cy={stemTop - 4}
-                  rx="2.4"
-                  ry="4.2"
-                  fill={color}
-                  transform={`rotate(${a} 24 ${stemTop})`}
-                />
-              ))}
-              <circle cx="24" cy={stemTop} r="2.4" fill="#ffe08a" />
-            </g>
-          )}
-        </>
-      )}
-    </svg>
+    <div
+      className="flex flex-col-reverse gap-[3px] h-12 w-6"
+      aria-hidden="true"
+      title={`Level ${lit} of 5`}
+    >
+      {Array.from({ length: 5 }).map((_, i) => {
+        const on = i < lit;
+        return (
+          <div
+            key={i}
+            className="flex-1 rounded-[2px] transition-all"
+            style={{
+              background: on ? color : "hsl(220 14% 20%)",
+              opacity: on ? (watered ? 1 : 0.88) : 0.5,
+              boxShadow: on
+                ? `0 0 ${watered ? 9 : 5}px ${watered ? -1 : -2}px ${color}`
+                : undefined,
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }
 

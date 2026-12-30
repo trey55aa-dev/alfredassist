@@ -90,10 +90,12 @@ function Vessel({
   kind,
   count,
   goal,
+  pouring = false,
 }: {
   kind: IntakeKind;
   count: number;
   goal: number;
+  pouring?: boolean;
 }) {
   const pct = Math.min(1, goal > 0 ? count / goal : 0);
   const topY = kind === "water" ? 15 : 23;
@@ -105,6 +107,8 @@ function Vessel({
   const clipId = `clip-${kind}`;
   const gradId = `grad-${kind}`;
   const wave = wavePaths(topY);
+  const surfaceY = topY + translate; // absolute y of the liquid surface
+  const isWater = kind === "water";
 
   return (
     <svg
@@ -150,7 +154,7 @@ function Vessel({
             />
           </g>
           {/* rising bubbles (water only) */}
-          {kind === "water" && pct > 0.12 &&
+          {isWater && pct > 0.12 &&
             [
               { cx: 30, delay: 0, r: 1.8 },
               { cx: 45, delay: 900, r: 1.3 },
@@ -167,17 +171,53 @@ function Vessel({
                 style={{ animationDelay: `${b.delay}ms` }}
               />
             ))}
+          {/* ice cubes riding the surface (water only) */}
+          {isWater && pct > 0.06 &&
+            [
+              { x: 30, y: topY + 3, s: 9, rot: -14 },
+              { x: 44, y: topY + 8, s: 7, rot: 12 },
+              { x: 36, y: topY + 11, s: 6, rot: 24 },
+            ].map((c, i) => (
+              <rect
+                key={i}
+                x={c.x}
+                y={c.y}
+                width={c.s}
+                height={c.s}
+                rx="1.6"
+                transform={`rotate(${c.rot} ${c.x + c.s / 2} ${c.y + c.s / 2})`}
+                fill="#eaf7ff"
+                opacity="0.32"
+                stroke="#ffffff"
+                strokeOpacity="0.4"
+                strokeWidth="0.6"
+              />
+            ))}
         </g>
       </g>
 
-      {/* vessel outline on top */}
+      {/* pour stream — a column of liquid falling in when you add one */}
+      {pouring && (
+        <g className="intake-pour" style={{ transformOrigin: `40px 0px` }}>
+          <rect x="37" y="-2" width="6" height={Math.max(6, surfaceY)} rx="3" fill={`url(#${gradId})`} />
+          <rect x="38.5" y="-2" width="1.6" height={Math.max(6, surfaceY)} fill="#ffffff" opacity="0.5" />
+          <circle className="intake-splash" cx="40" cy={surfaceY} r="3" fill={p.surface} opacity="0.8" />
+        </g>
+      )}
+
+      {/* glass highlight + neon outline */}
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="26" y="0" width="5" height="112" fill="#ffffff" opacity="0.12" />
+      </g>
       <g
-        stroke="hsl(var(--neon) / 0.55)"
+        stroke={p.glow}
+        strokeOpacity="0.85"
         strokeWidth="2.2"
         strokeLinejoin="round"
         strokeLinecap="round"
+        style={{ filter: `drop-shadow(0 0 4px ${p.glow}66)` }}
       >
-        {kind === "water" ? <GlassShape /> : <ShakerShape />}
+        {isWater ? <GlassShape /> : <ShakerShape />}
       </g>
     </svg>
   );
@@ -209,10 +249,23 @@ function IntakeCard({
   const met = count >= goal && goal > 0;
 
   const [celebrate, setCelebrate] = useState(false);
+  const [pouring, setPouring] = useState(false);
   const prev = useRef(count);
+  const pourPrev = useRef(count);
   const [editing, setEditing] = useState(false);
   const [msgDraft, setMsgDraft] = useState(reward.message);
   const [emojiDraft, setEmojiDraft] = useState(reward.emoji);
+
+  // Fire a short pour animation whenever the count ticks up.
+  useEffect(() => {
+    if (count > pourPrev.current) {
+      setPouring(true);
+      const t = setTimeout(() => setPouring(false), 650);
+      pourPrev.current = count;
+      return () => clearTimeout(t);
+    }
+    pourPrev.current = count;
+  }, [count]);
 
   // Fire a one-shot celebration when the count crosses up into the goal.
   useEffect(() => {
@@ -270,7 +323,7 @@ function IntakeCard({
         aria-label={`Add one ${title.toLowerCase()}`}
         className="relative my-1 rounded-xl px-2 py-1 transition-transform active:scale-95"
       >
-        <Vessel kind={kind} count={count} goal={goal} />
+        <Vessel kind={kind} count={count} goal={goal} pouring={pouring} />
         {celebrate && (
           <span className="pointer-events-none absolute inset-0" style={{ color: p.glow }}>
             <span className="intake-ring" />
@@ -328,7 +381,7 @@ function IntakeCard({
           className="h-9 px-4 rounded-full text-primary-foreground font-medium text-sm flex items-center gap-1 transition-transform active:scale-95"
           style={{ background: `linear-gradient(135deg, ${p.liquid[0]}, ${p.liquid[1]})` }}
         >
-          <Plus className="h-4 w-4" /> Add
+          <Plus className="h-4 w-4" /> {kind === "water" ? "Pour" : "Add"}
         </button>
       </div>
 
@@ -421,11 +474,18 @@ export function IntakeTrackers() {
   const protein = countOn(entries, "protein");
 
   return (
-    <div className="neon-panel rounded-2xl p-4">
+    <div
+      className="rounded-2xl p-4 border"
+      style={{
+        background: "linear-gradient(180deg, #080b0e 0%, #05070a 100%)",
+        borderColor: "hsl(195 40% 30% / 0.3)",
+        boxShadow: "0 0 40px -18px hsl(195 80% 50% / 0.25)",
+      }}
+    >
       <div className="flex items-center gap-2 mb-3 px-1">
         <span
           className="h-2 w-2 rounded-full"
-          style={{ background: "hsl(var(--neon))", boxShadow: "0 0 8px hsl(var(--neon))" }}
+          style={{ background: "#4db6f0", boxShadow: "0 0 8px #4db6f0" }}
         />
         <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
           Today's intake
