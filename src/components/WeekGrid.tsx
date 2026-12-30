@@ -100,20 +100,50 @@ export function WeekGrid({
   const enabled = templates.filter((t) => t.enabled);
   const anyBlocks = enabled.length > 0;
 
+  // "The week in numbers" — total blocks, hours planned across the week, busiest day.
+  const stats = useMemo(() => {
+    const perDay = Array(7).fill(0);
+    let totalMin = 0;
+    for (const t of enabled) {
+      const dur = endMinOf(t) - toMin(t.startTime);
+      for (const c of COLS)
+        if (appliesToDow(t, c.dow)) {
+          totalMin += dur;
+          perDay[c.dow] += dur;
+        }
+    }
+    const busiestDow = perDay.indexOf(Math.max(...perDay));
+    return {
+      blocks: enabled.length,
+      hours: totalMin / 60,
+      busiestLabel: COLS.find((c) => c.dow === busiestDow)?.label ?? "—",
+      busiestH: perDay[busiestDow] / 60,
+    };
+  }, [enabled]);
+
+  const GREEN = "hsl(145 70% 52%)";
+
   return (
-    <div className="neon-panel rounded-2xl p-3 sm:p-4">
+    <div
+      className="rounded-2xl p-3 sm:p-4 border"
+      style={{
+        background: "linear-gradient(180deg, #080c0b 0%, #05080b 100%)",
+        borderColor: "hsl(145 40% 30% / 0.35)",
+        boxShadow: "0 0 40px -16px hsl(145 70% 45% / 0.25), inset 0 1px 0 rgba(255,255,255,0.03)",
+      }}
+    >
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-2">
           <span
             className="h-2 w-2 rounded-full"
-            style={{ background: "hsl(var(--neon))", boxShadow: "0 0 8px hsl(var(--neon))" }}
+            style={{ background: GREEN, boxShadow: `0 0 8px ${GREEN}` }}
           />
           <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
             Your week, time-blocked
           </span>
         </div>
         {anyBlocks && (
-          <span className="font-mono text-[9px] tracking-wider text-muted-foreground/70">
+          <span className="font-mono text-[9px] tracking-wider" style={{ color: GREEN }}>
             {enabled.length} block{enabled.length !== 1 ? "s" : ""}
           </span>
         )}
@@ -141,19 +171,15 @@ export function WeekGrid({
                 return (
                   <div key={c.dow} className="text-center pb-2">
                     <div
-                      className={`font-mono text-[10px] tracking-[0.12em] uppercase ${
-                        isToday ? "text-[hsl(var(--neon))]" : "text-muted-foreground"
-                      }`}
+                      className="font-mono text-[10px] tracking-[0.12em] uppercase"
+                      style={{ color: isToday ? GREEN : undefined }}
                     >
                       {c.label}
                     </div>
                     {isToday && (
                       <div
                         className="mx-auto mt-1 h-1 w-1 rounded-full"
-                        style={{
-                          background: "hsl(var(--neon))",
-                          boxShadow: "0 0 6px hsl(var(--neon))",
-                        }}
+                        style={{ background: GREEN, boxShadow: `0 0 6px ${GREEN}` }}
                       />
                     )}
                   </div>
@@ -190,19 +216,18 @@ export function WeekGrid({
                 return (
                   <div
                     key={c.dow}
-                    className="relative border-l border-border/30"
-                    style={
-                      isToday
-                        ? { background: "hsl(var(--neon) / 0.05)" }
-                        : undefined
-                    }
+                    className="relative"
+                    style={{
+                      borderLeft: "1px solid hsl(145 30% 40% / 0.12)",
+                      background: isToday ? "hsl(145 70% 50% / 0.06)" : undefined,
+                    }}
                   >
                     {/* hour gridlines */}
                     {hours.map((h, i) => (
                       <div
                         key={h}
-                        className="absolute left-0 right-0 border-t border-border/20"
-                        style={{ top: i * ROW_H }}
+                        className="absolute left-0 right-0"
+                        style={{ top: i * ROW_H, borderTop: "1px solid hsl(145 25% 45% / 0.08)" }}
                       />
                     ))}
 
@@ -215,6 +240,9 @@ export function WeekGrid({
                       );
                       const col = tocssColor(t.color);
                       const tall = h >= 34;
+                      // Is this block happening right now (today's column)?
+                      const live =
+                        isToday && nowMin >= toMin(t.startTime) && nowMin < endMinOf(t);
                       return (
                         <button
                           key={t.id}
@@ -225,10 +253,13 @@ export function WeekGrid({
                           style={{
                             top,
                             height: h,
-                            background: `linear-gradient(150deg, ${col}, ${col})`,
-                            opacity: 0.92,
-                            border: `1px solid ${col}`,
-                            boxShadow: `0 0 10px -2px ${col}, inset 0 1px 0 rgba(255,255,255,0.15)`,
+                            background: live
+                              ? `color-mix(in srgb, ${col} 34%, #06080a)`
+                              : `color-mix(in srgb, ${col} 15%, #06080a)`,
+                            border: `1px solid color-mix(in srgb, ${col} ${live ? 95 : 60}%, transparent)`,
+                            boxShadow: live
+                              ? `0 0 16px -2px ${col}, 0 0 4px 0 ${col}, inset 0 0 12px -6px ${col}`
+                              : `0 0 10px -5px ${col}, inset 0 0 10px -7px ${col}`,
                           }}
                         >
                           <div className="flex items-start gap-0.5 leading-tight">
@@ -236,16 +267,16 @@ export function WeekGrid({
                               <span className="text-[9px] shrink-0">{t.emoji}</span>
                             )}
                             <span
-                              className="text-[9px] font-medium text-white/95 truncate"
-                              style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+                              className="text-[9px] font-semibold truncate"
+                              style={{ color: `color-mix(in srgb, ${col} 25%, #ffffff)` }}
                             >
                               {t.title}
                             </span>
                           </div>
                           {tall && (
                             <div
-                              className="font-mono text-[8px] text-white/70 mt-0.5"
-                              style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+                              className="font-mono text-[8px] mt-0.5"
+                              style={{ color: `color-mix(in srgb, ${col} 55%, #ffffff)` }}
                             >
                               {t.startTime}
                             </div>
@@ -280,6 +311,39 @@ export function WeekGrid({
                 );
               })}
             </div>
+          </div>
+        </div>
+      )}
+
+      {anyBlocks && (
+        <div
+          className="mt-3 pt-3 flex items-stretch justify-between gap-2"
+          style={{ borderTop: "1px solid hsl(145 30% 40% / 0.15)" }}
+        >
+          <div className="flex items-center gap-1.5 pr-1">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: GREEN, boxShadow: `0 0 6px ${GREEN}` }}
+            />
+            <span className="font-mono text-[8px] tracking-[0.2em] uppercase text-muted-foreground/70">
+              The week in numbers
+            </span>
+          </div>
+          <div className="flex gap-4">
+            {[
+              { v: `${stats.blocks}`, l: "blocks" },
+              { v: `${stats.hours % 1 === 0 ? stats.hours : stats.hours.toFixed(1)}h`, l: "planned" },
+              { v: stats.busiestLabel, l: "busiest" },
+            ].map((s) => (
+              <div key={s.l} className="text-right leading-none">
+                <div className="font-display text-sm tabular-nums" style={{ color: GREEN }}>
+                  {s.v}
+                </div>
+                <div className="font-mono text-[7px] tracking-[0.15em] uppercase text-muted-foreground/60 mt-0.5">
+                  {s.l}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
