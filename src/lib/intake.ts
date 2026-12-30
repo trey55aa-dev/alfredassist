@@ -25,11 +25,25 @@ export interface IntakeGoals {
   protein: number;
 }
 
+/** What Alfred celebrates with when you hit a tracker's daily goal. */
+export interface IntakeReward {
+  /** Short line shown on the celebration, e.g. "Hydrated!". */
+  message: string;
+  /** A single emoji for the burst. */
+  emoji: string;
+}
+
 const KEY = "alfred.intake";
 const GOALS_KEY = "alfred.intakeGoals";
+const REWARDS_KEY = "alfred.intakeRewards";
 export const INTAKE_CHANGED = "alfred.intake:changed";
 
 export const DEFAULT_GOALS: IntakeGoals = { water: 8, protein: 2 };
+
+export const DEFAULT_REWARDS: Record<IntakeKind, IntakeReward> = {
+  water: { message: "Hydrated!", emoji: "🌊" },
+  protein: { message: "Gains locked in", emoji: "💪" },
+};
 
 /* ---------- entries ---------- */
 
@@ -111,6 +125,41 @@ export function setGoal(kind: IntakeKind, value: number): void {
   window.dispatchEvent(new Event(INTAKE_CHANGED));
 }
 
+/* ---------- rewards (goal-reached celebration, customizable) ---------- */
+
+export function getRewards(): Record<IntakeKind, IntakeReward> {
+  if (typeof window === "undefined") return { ...DEFAULT_REWARDS };
+  try {
+    const raw = localStorage.getItem(REWARDS_KEY);
+    if (!raw) return { ...DEFAULT_REWARDS };
+    const parsed = JSON.parse(raw) as Partial<Record<IntakeKind, Partial<IntakeReward>>>;
+    const one = (k: IntakeKind): IntakeReward => ({
+      message: (parsed[k]?.message ?? DEFAULT_REWARDS[k].message).slice(0, 40),
+      emoji: (parsed[k]?.emoji ?? DEFAULT_REWARDS[k].emoji).slice(0, 8) || DEFAULT_REWARDS[k].emoji,
+    });
+    return { water: one("water"), protein: one("protein") };
+  } catch {
+    return { ...DEFAULT_REWARDS };
+  }
+}
+
+export function setReward(kind: IntakeKind, reward: IntakeReward): void {
+  const cur = getRewards();
+  const next = {
+    ...cur,
+    [kind]: {
+      message: reward.message.trim().slice(0, 40) || DEFAULT_REWARDS[kind].message,
+      emoji: reward.emoji.trim().slice(0, 8) || DEFAULT_REWARDS[kind].emoji,
+    },
+  };
+  try {
+    localStorage.setItem(REWARDS_KEY, JSON.stringify(next));
+  } catch {
+    /* quota */
+  }
+  window.dispatchEvent(new Event(INTAKE_CHANGED));
+}
+
 /* ---------- reactive stores (mirror wins.ts) ---------- */
 
 function subscribe(cb: () => void): () => void {
@@ -118,11 +167,13 @@ function subscribe(cb: () => void): () => void {
   window.addEventListener("storage", cb);
   window.addEventListener(`alfred.ls:${KEY}`, cb);
   window.addEventListener(`alfred.ls:${GOALS_KEY}`, cb);
+  window.addEventListener(`alfred.ls:${REWARDS_KEY}`, cb);
   return () => {
     window.removeEventListener(INTAKE_CHANGED, cb);
     window.removeEventListener("storage", cb);
     window.removeEventListener(`alfred.ls:${KEY}`, cb);
     window.removeEventListener(`alfred.ls:${GOALS_KEY}`, cb);
+    window.removeEventListener(`alfred.ls:${REWARDS_KEY}`, cb);
   };
 }
 
@@ -154,4 +205,19 @@ export function useIntake(): IntakeEntry[] {
 
 export function useIntakeGoals(): IntakeGoals {
   return useSyncExternalStore(subscribe, goalsSnapshot, () => ({ ...DEFAULT_GOALS }));
+}
+
+let cachedRewardsRaw: string | null = null;
+let cachedRewards: Record<IntakeKind, IntakeReward> = { ...DEFAULT_REWARDS };
+function rewardsSnapshot(): Record<IntakeKind, IntakeReward> {
+  const raw = typeof window === "undefined" ? null : localStorage.getItem(REWARDS_KEY);
+  if (raw !== cachedRewardsRaw) {
+    cachedRewardsRaw = raw;
+    cachedRewards = getRewards();
+  }
+  return cachedRewards;
+}
+
+export function useIntakeRewards(): Record<IntakeKind, IntakeReward> {
+  return useSyncExternalStore(subscribe, rewardsSnapshot, () => ({ ...DEFAULT_REWARDS }));
 }

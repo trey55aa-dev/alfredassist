@@ -48,6 +48,7 @@ const SYNCED_KEYS = [
   "alfred.wins",            // Win[] — the Wins Jar (id-keyed union merge across devices)
   "alfred.intake",          // IntakeEntry[] — water + protein taps (union merge, lossless)
   "alfred.intakeGoals",     // { water, protein } — daily intake goals
+  "alfred.intakeRewards",   // { water, protein } — customizable goal-reached celebration
 ];
 
 // Extra change events to fire after adopting a cloud value, so a screen that's

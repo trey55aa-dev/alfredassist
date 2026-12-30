@@ -1,12 +1,16 @@
-import { Minus, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, Minus, Pencil, Plus, X } from "lucide-react";
 import {
   addIntake,
   countOn,
   removeIntake,
   setGoal,
+  setReward,
   useIntake,
   useIntakeGoals,
+  useIntakeRewards,
   type IntakeKind,
+  type IntakeReward,
 } from "@/lib/intake";
 
 /* ─────────────────────────────────────────────────────────
@@ -88,8 +92,12 @@ function Vessel({
   return (
     <svg
       viewBox="0 0 80 112"
-      className="w-[72px] h-[100px]"
-      style={met ? { filter: `drop-shadow(0 0 10px ${p.glow}88)` } : undefined}
+      className={`w-[72px] h-[100px] ${met ? "intake-glow" : ""}`}
+      style={
+        met
+          ? ({ filter: `drop-shadow(0 0 10px ${p.glow}88)`, "--glow": `${p.glow}99` } as React.CSSProperties)
+          : undefined
+      }
     >
       <defs>
         <clipPath id={clipId}>
@@ -130,21 +138,78 @@ function Vessel({
   );
 }
 
+// Fixed burst geometry so particles fly outward evenly.
+const BURST = Array.from({ length: 12 }, (_, i) => {
+  const ang = (Math.PI * 2 * i) / 12 + (i % 2 ? 0.26 : 0);
+  const dist = 40 + (i % 3) * 14;
+  return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist - 8, big: i % 4 === 0 };
+});
+
 function IntakeCard({
   kind,
   title,
   emoji,
   count,
   goal,
+  reward,
 }: {
   kind: IntakeKind;
   title: string;
   emoji: string;
   count: number;
   goal: number;
+  reward: IntakeReward;
 }) {
   const p = PALETTE[kind];
   const met = count >= goal && goal > 0;
+
+  const [celebrate, setCelebrate] = useState(false);
+  const prev = useRef(count);
+  const [editing, setEditing] = useState(false);
+  const [msgDraft, setMsgDraft] = useState(reward.message);
+  const [emojiDraft, setEmojiDraft] = useState(reward.emoji);
+
+  // Fire a one-shot celebration when the count crosses up into the goal.
+  useEffect(() => {
+    if (goal > 0 && prev.current < goal && count >= goal) {
+      setCelebrate(true);
+      const t = setTimeout(() => setCelebrate(false), 1700);
+      prev.current = count;
+      return () => clearTimeout(t);
+    }
+    prev.current = count;
+  }, [count, goal]);
+
+  const startEdit = () => {
+    setMsgDraft(reward.message);
+    setEmojiDraft(reward.emoji);
+    setEditing(true);
+  };
+  const saveEdit = () => {
+    setReward(kind, { message: msgDraft, emoji: emojiDraft });
+    setEditing(false);
+  };
+
+  const burst = useMemo(
+    () =>
+      BURST.map((b, i) => (
+        <span
+          key={i}
+          className="intake-burst"
+          style={
+            {
+              "--dx": `${b.dx}px`,
+              "--dy": `${b.dy}px`,
+              width: b.big ? 12 : 8,
+              height: b.big ? 12 : 8,
+              background: i % 3 === 0 ? p.surface : p.liquid[0],
+              animationDelay: `${(i % 4) * 40}ms`,
+            } as React.CSSProperties
+          }
+        />
+      )),
+    [p],
+  );
 
   return (
     <div className="flex-1 rounded-2xl border border-white/10 bg-background/30 p-4 flex flex-col items-center">
@@ -161,6 +226,12 @@ function IntakeCard({
         className="relative my-1 rounded-xl px-2 py-1 transition-transform active:scale-95"
       >
         <Vessel kind={kind} count={count} goal={goal} />
+        {celebrate && (
+          <span className="pointer-events-none absolute inset-0" style={{ color: p.glow }}>
+            <span className="intake-ring" />
+            {burst}
+          </span>
+        )}
       </button>
 
       <div className="flex items-baseline gap-1">
@@ -172,9 +243,27 @@ function IntakeCard({
         </span>
         <span className="font-mono text-[11px] text-muted-foreground">/ {goal}</span>
       </div>
-      <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground/70">
-        {met ? "goal reached" : `${p.unit}`}
-      </div>
+
+      {/* status line — custom reward when the goal is met */}
+      {met ? (
+        <button
+          type="button"
+          onClick={startEdit}
+          title="Customize this celebration"
+          className={`${celebrate ? "intake-banner" : ""} group mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5`}
+          style={{ background: `${p.glow}22` }}
+        >
+          <span className="text-sm">{reward.emoji}</span>
+          <span className="text-[11px] font-medium" style={{ color: p.glow }}>
+            {reward.message}
+          </span>
+          <Pencil className="h-2.5 w-2.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+        </button>
+      ) : (
+        <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground/70">
+          {p.unit}
+        </div>
+      )}
 
       {/* add / remove */}
       <div className="flex items-center gap-2 mt-3">
@@ -198,27 +287,83 @@ function IntakeCard({
         </button>
       </div>
 
-      {/* goal stepper */}
-      <div className="flex items-center gap-2 mt-3 opacity-70">
-        <span className="font-mono text-[9px] tracking-wider uppercase text-muted-foreground">Goal</span>
-        <button
-          type="button"
-          onClick={() => setGoal(kind, goal - 1)}
-          aria-label={`Lower ${title.toLowerCase()} goal`}
-          className="h-5 w-5 rounded-md border border-border text-muted-foreground hover:text-foreground flex items-center justify-center"
-        >
-          <Minus className="h-3 w-3" />
-        </button>
-        <span className="font-mono text-[11px] text-foreground w-4 text-center tabular-nums">{goal}</span>
-        <button
-          type="button"
-          onClick={() => setGoal(kind, goal + 1)}
-          aria-label={`Raise ${title.toLowerCase()} goal`}
-          className="h-5 w-5 rounded-md border border-border text-muted-foreground hover:text-foreground flex items-center justify-center"
-        >
-          <Plus className="h-3 w-3" />
-        </button>
-      </div>
+      {/* reward editor */}
+      {editing ? (
+        <div className="mt-3 w-full space-y-2 rounded-xl border border-border/60 bg-background/40 p-2">
+          <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground">
+            When goal is reached
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              value={emojiDraft}
+              onChange={(e) => setEmojiDraft(e.target.value)}
+              aria-label="Celebration emoji"
+              className="h-9 w-10 shrink-0 rounded-lg border border-border bg-background/60 text-center text-lg"
+            />
+            <input
+              value={msgDraft}
+              onChange={(e) => setMsgDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") saveEdit(); if (e.key === "Escape") setEditing(false); }}
+              maxLength={40}
+              placeholder="Hydrated!"
+              aria-label="Celebration message"
+              autoFocus
+              className="h-9 flex-1 min-w-0 rounded-lg border border-border bg-background/60 px-2 text-sm text-foreground focus:outline-none focus:border-foreground/40"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={saveEdit}
+              className="flex-1 h-8 rounded-lg bg-gradient-gold text-primary-foreground text-xs font-medium flex items-center justify-center gap-1"
+            >
+              <Check className="h-3.5 w-3.5" /> Save
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="h-8 w-9 rounded-lg border border-border text-muted-foreground flex items-center justify-center"
+              aria-label="Cancel"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 mt-3">
+          {/* goal stepper */}
+          <div className="flex items-center gap-2 opacity-70">
+            <span className="font-mono text-[9px] tracking-wider uppercase text-muted-foreground">Goal</span>
+            <button
+              type="button"
+              onClick={() => setGoal(kind, goal - 1)}
+              aria-label={`Lower ${title.toLowerCase()} goal`}
+              className="h-5 w-5 rounded-md border border-border text-muted-foreground hover:text-foreground flex items-center justify-center"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+            <span className="font-mono text-[11px] text-foreground w-4 text-center tabular-nums">{goal}</span>
+            <button
+              type="button"
+              onClick={() => setGoal(kind, goal + 1)}
+              aria-label={`Raise ${title.toLowerCase()} goal`}
+              className="h-5 w-5 rounded-md border border-border text-muted-foreground hover:text-foreground flex items-center justify-center"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+          </div>
+          {/* customize reward */}
+          <button
+            type="button"
+            onClick={startEdit}
+            title="Customize the goal-reached celebration"
+            aria-label={`Customize ${title.toLowerCase()} celebration`}
+            className="flex items-center gap-1 font-mono text-[9px] tracking-wider uppercase text-muted-foreground/70 hover:text-foreground transition-colors"
+          >
+            <Pencil className="h-3 w-3" /> Reward
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -226,6 +371,7 @@ function IntakeCard({
 export function IntakeTrackers() {
   const entries = useIntake();
   const goals = useIntakeGoals();
+  const rewards = useIntakeRewards();
   const water = countOn(entries, "water");
   const protein = countOn(entries, "protein");
 
@@ -241,8 +387,8 @@ export function IntakeTrackers() {
         </span>
       </div>
       <div className="flex gap-3">
-        <IntakeCard kind="water" title="Water" emoji="💧" count={water} goal={goals.water} />
-        <IntakeCard kind="protein" title="Protein" emoji="🥤" count={protein} goal={goals.protein} />
+        <IntakeCard kind="water" title="Water" emoji="💧" count={water} goal={goals.water} reward={rewards.water} />
+        <IntakeCard kind="protein" title="Protein" emoji="🥤" count={protein} goal={goals.protein} reward={rewards.protein} />
       </div>
     </div>
   );

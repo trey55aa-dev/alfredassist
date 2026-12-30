@@ -541,3 +541,53 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .sky-star, .sky-bob, .sky-glow { animation: none; }
 }
+
+/* ── Intake goal-reached celebration ── */
+.intake-burst {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  animation: intake-burst 1s ease-out forwards;
+}
+@keyframes intake-burst {
+  0%   { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+.intake-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  opacity: 0;
+  animation: intake-ring 0.9s ease-out forwards;
+}
+@keyframes intake-ring {
+  0%   { opacity: 0.7; transform: scale(0.3); }
+  100% { opacity: 0;   transform: scale(2.2); }
+}
+.intake-banner { animation: intake-pop 0.45s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes intake-pop {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.85); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.intake-glow { animation: intake-glowpulse 1.8s ease-in-out infinite; }
+@keyframes intake-glowpulse {
+  0%, 100% { filter: drop-shadow(0 0 6px var(--glow)); }
+  50%      { filter: drop-shadow(0 0 16px var(--glow)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intake-burst, .intake-ring, .intake-banner, .intake-glow { animation: none; }
+  .intake-burst, .intake-ring { display: none; }
+}
