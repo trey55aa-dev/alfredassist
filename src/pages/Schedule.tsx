@@ -53,6 +53,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useRecurringSync } from "@/hooks/useRecurringSync";
 import { GOALS_KEY, type Goal } from "@/lib/goals";
+import { WeekGrid } from "@/components/WeekGrid";
 
 /* ---------- Helpers ---------- */
 
@@ -943,6 +944,14 @@ export default function Schedule() {
             </button>
           )}
         </div>
+      )}
+
+      {/* Time-blocked week overview */}
+      {templates.length > 0 && (
+        <WeekGrid
+          templates={templates}
+          onEditBlock={(t) => { setEditing(t); setFormOpen(true); }}
+        />
       )}
 
       {/* Stats */}
