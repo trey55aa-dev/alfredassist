@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { awardXp, makeUpMissedDay, XP_VALUES } from "@/lib/gamification";
 import { toast } from "sonner";
-import { Plus, Flame, Target as TargetIcon, ChevronRight, ArrowRight, Sparkles } from "lucide-react";
+import { Plus, Flame, Target as TargetIcon, ChevronRight, ArrowRight, Sparkles, Check } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -427,7 +427,7 @@ function CadenceSection({
           </p>
         </div>
       </div>
-      <ul className="space-y-2">
+      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-start">
         {habits.map((h) => (
           <HabitRow
             key={h.id}
@@ -444,7 +444,72 @@ function CadenceSection({
   );
 }
 
-/* ---------- Habit row ---------- */
+/* ---------- Habit card ---------- */
+
+// A stable, pleasant hue per habit so each card has its own tint.
+function habitHue(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
+  // nudge away from muddy yellow-greens for legibility on dark
+  return [265, 210, 150, 330, 190, 42, 290][h % 7];
+}
+
+// Streak → growth stage (0 seed … 4 bloom).
+function plantStage(streak: number): number {
+  if (streak <= 0) return 0;
+  if (streak < 3) return 1;
+  if (streak < 7) return 2;
+  if (streak < 21) return 3;
+  return 4;
+}
+
+/** A little plant that grows with the streak; blooms in the habit's colour. */
+function HabitPlant({ stage, color, watered }: { stage: number; color: string; watered: boolean }) {
+  const leaf = "#5fb87a";
+  const stemTop = 30 - stage * 4; // taller as it grows
+  return (
+    <svg viewBox="0 0 48 44" className="h-12 w-12" aria-hidden="true">
+      {/* pot */}
+      <path d="M15 34 L33 34 L31 43 L17 43 Z" fill={watered ? "#8a6b4f" : "#5f4c3a"} />
+      <rect x="13" y="31" width="22" height="4" rx="1.5" fill={watered ? "#9c7a59" : "#6f583f"} />
+      {/* soil */}
+      <ellipse cx="24" cy="32" rx="9" ry="2" fill="#3a2c1f" />
+      {stage === 0 ? (
+        <circle cx="24" cy="30" r="2" fill={leaf} opacity="0.8" />
+      ) : (
+        <>
+          {/* stem */}
+          <path d={`M24 32 L24 ${stemTop}`} stroke={leaf} strokeWidth="2" strokeLinecap="round" />
+          {/* leaves */}
+          {stage >= 1 && (
+            <>
+              <path d={`M24 ${stemTop + 6} q -8 -2 -10 -8 q 7 -1 10 6`} fill={leaf} />
+              <path d={`M24 ${stemTop + 10} q 8 -2 10 -8 q -7 -1 -10 6`} fill={leaf} opacity="0.9" />
+            </>
+          )}
+          {/* bud / bloom */}
+          {stage === 3 && <circle cx="24" cy={stemTop} r="3.5" fill={color} opacity="0.85" />}
+          {stage >= 4 && (
+            <g>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <ellipse
+                  key={a}
+                  cx="24"
+                  cy={stemTop - 4}
+                  rx="2.4"
+                  ry="4.2"
+                  fill={color}
+                  transform={`rotate(${a} 24 ${stemTop})`}
+                />
+              ))}
+              <circle cx="24" cy={stemTop} r="2.4" fill="#ffe08a" />
+            </g>
+          )}
+        </>
+      )}
+    </svg>
+  );
+}
 
 function HabitRow({
   habit,
@@ -466,75 +531,89 @@ function HabitRow({
   const week = last7Periods(habit, logs);
   const linkedGoal = goals.find((g) => g.id === habit.goalId);
 
+  const hue = habitHue(habit.id || habit.title);
+  const accent = `hsl(${hue} 70% 64%)`;
+  const meta = linkedGoal ? linkedGoal.category : `${streak}-day streak`;
+
   return (
     <li
-      className={`rounded-md border transition-all ${
-        done
-          ? "bg-muted/40 border-border/40"
-          : "bg-background/30 border-border/60 hover:border-gold/30"
-      }`}
+      className="relative rounded-2xl border p-3 overflow-hidden transition-all"
+      style={{
+        background: done
+          ? `linear-gradient(160deg, hsl(${hue} 45% 13%), hsl(${hue} 40% 9%))`
+          : `linear-gradient(160deg, hsl(${hue} 32% 11%), hsl(${hue} 28% 8%))`,
+        borderColor: done ? `hsl(${hue} 60% 45% / 0.6)` : `hsl(${hue} 40% 30% / 0.45)`,
+        boxShadow: done ? `0 0 20px -8px hsl(${hue} 70% 50% / 0.6)` : undefined,
+      }}
     >
-      <div className="flex items-center gap-3 px-3 py-2.5">
-        <Checkbox
-          checked={done}
-          onCheckedChange={onToggle}
-          className="border-gold/40 data-[state=checked]:bg-gold data-[state=checked]:text-primary-foreground"
-        />
-        <button onClick={onOpen} className="flex-1 min-w-0 text-left group">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span
-              className={`text-sm ${
-                done ? "line-through text-muted-foreground" : "text-foreground"
-              }`}
-            >
-              {habit.title}
-            </span>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {inChallenge && (
-                <span
-                  title="Counts toward the active challenge"
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-mono uppercase tracking-[0.15em] bg-coral/10 text-coral border-coral/30"
-                >
-                  <Flame className="h-2.5 w-2.5" />
-                  Challenge
-                </span>
-              )}
-              {linkedGoal && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-mono uppercase tracking-[0.15em] bg-gold/10 text-gold border-gold/30">
-                  <TargetIcon className="h-2.5 w-2.5" />
-                  {linkedGoal.category}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-gold">
-                <Flame className="h-3 w-3" />
-                {streak}
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-gold transition-colors" />
-            </div>
-          </div>
-
-          {/* 7-period strip */}
-          <div className="mt-1.5 flex gap-1">
-            {week.map((p) => (
-              <div
-                key={p.key}
-                title={p.key}
-                className={`h-1.5 flex-1 rounded-sm ${
-                  p.done
-                    ? "bg-gradient-gold"
-                    : p.isCurrent
-                      ? "bg-muted/60 ring-1 ring-gold/40"
-                      : "bg-muted/40"
-                }`}
-              />
-            ))}
-          </div>
+      {/* top: check circle + streak */}
+      <div className="flex items-start justify-between mb-1">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={done ? `Mark ${habit.title} not done` : `Mark ${habit.title} done`}
+          className="h-7 w-7 rounded-full flex items-center justify-center border-2 transition-all active:scale-90"
+          style={{
+            borderColor: accent,
+            background: done ? accent : "transparent",
+          }}
+        >
+          {done && <Check className="h-4 w-4 text-background" strokeWidth={3} />}
         </button>
+        <span
+          className="inline-flex items-center gap-0.5 font-mono text-[11px] tracking-wider"
+          style={{ color: streak > 0 ? accent : "hsl(var(--muted-foreground))" }}
+        >
+          <Flame className="h-3 w-3" />
+          {streak}
+        </span>
       </div>
 
-      {/* Routine steps live outside the open-detail button — they have their own
-          taps and must not nest inside another button. */}
-      <div className="px-3 pb-2.5 -mt-1">
+      {/* plant + title (opens detail) */}
+      <button onClick={onOpen} className="w-full text-left group">
+        <div className="flex items-center justify-center py-0.5">
+          <HabitPlant stage={plantStage(streak)} color={accent} watered={done} />
+        </div>
+        <div className="mt-1 flex items-center gap-1">
+          <span
+            className={`text-sm font-medium truncate ${done ? "text-foreground/80" : "text-foreground"}`}
+          >
+            {habit.title}
+          </span>
+          <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/40 group-hover:text-foreground transition-colors" />
+        </div>
+        <div className="flex items-center gap-1.5 mt-0.5">
+          {inChallenge && (
+            <Flame className="h-2.5 w-2.5 text-coral" aria-label="Counts toward the challenge" />
+          )}
+          {linkedGoal && <TargetIcon className="h-2.5 w-2.5" style={{ color: accent }} />}
+          <span className="font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground truncate">
+            {meta}
+          </span>
+        </div>
+
+        {/* 7-period strip */}
+        <div className="mt-2 flex gap-1">
+          {week.map((p) => (
+            <div
+              key={p.key}
+              title={p.key}
+              className="h-1 flex-1 rounded-sm"
+              style={{
+                background: p.done
+                  ? accent
+                  : p.isCurrent
+                    ? `hsl(${hue} 30% 30%)`
+                    : "hsl(220 15% 22%)",
+                boxShadow: p.isCurrent && !p.done ? `0 0 0 1px ${accent} inset` : undefined,
+              }}
+            />
+          ))}
+        </div>
+      </button>
+
+      {/* Routine steps — their own taps, kept outside the open-detail button. */}
+      <div className="mt-1">
         <HabitStepList habit={habit} habitDone={done} onHabitShouldToggle={onToggle} />
       </div>
     </li>
