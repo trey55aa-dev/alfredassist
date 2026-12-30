@@ -24,6 +24,7 @@ import {
   reconcileToday,
 } from "@/lib/streak";
 import { SkyGreeting } from "@/components/SkyGreeting";
+import { IntakeTrackers } from "@/components/IntakeTrackers";
 import {
   Habit,
   HabitLog,
@@ -281,6 +282,11 @@ export default function Dashboard() {
       {/* Right now / Up next */}
       <section>
         <TodayNowNext />
+      </section>
+
+      {/* ── Daily intake (water + protein) ── */}
+      <section>
+        <IntakeTrackers />
       </section>
 
       {/* ── Today's Targets ── */}
