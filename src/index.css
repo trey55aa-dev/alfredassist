@@ -513,3 +513,31 @@ select {
   50%      { opacity: 1; }
 }
 .neon-pulse { animation: neon-pulse 3.2s ease-in-out infinite; }
+
+/* ── Sky greeting (day/night) ── */
+.sky-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.7);
+  animation: sky-twinkle 3.5s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+.sky-bob { animation: sky-bob 7s ease-in-out infinite; }
+@keyframes sky-bob {
+  0%, 100% { margin-top: 0; }
+  50%      { margin-top: -5px; }
+}
+.sky-glow { animation: sky-glow 5s ease-in-out infinite; }
+@keyframes sky-glow {
+  0%, 100% { box-shadow: 0 0 36px 8px rgba(255, 200, 110, 0.35); }
+  50%      { box-shadow: 0 0 52px 14px rgba(255, 200, 110, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-star, .sky-bob, .sky-glow { animation: none; }
+}

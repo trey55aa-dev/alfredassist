@@ -23,7 +23,7 @@ import {
   last7Days,
   reconcileToday,
 } from "@/lib/streak";
-import { BackupRestore } from "@/components/BackupRestore";
+import { SkyGreeting } from "@/components/SkyGreeting";
 import {
   Habit,
   HabitLog,
@@ -268,39 +268,8 @@ export default function Dashboard() {
       {/* Proactive Alfred — self-appearing morning briefing / evening review */}
       <AlfredBriefing />
 
-      {/* ── Greeting ── */}
-      <div className="space-y-1">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-gold flex flex-col items-center justify-center shadow-gold shrink-0">
-            <span className="font-mono text-[7px] uppercase tracking-widest text-primary-foreground/80 leading-none">
-              {now.toLocaleDateString(undefined, { month: "short" })}
-            </span>
-            <span className="font-display text-2xl text-primary-foreground leading-none font-bold">
-              {now.getDate()}
-            </span>
-          </div>
-          <div>
-            <div className="font-mono text-[11px] tracking-[0.28em] uppercase text-gold">
-              {now.toLocaleDateString(undefined, { weekday: "long" })} · {now.toLocaleDateString(undefined, { month: "long", day: "numeric" })}
-            </div>
-            <div className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground/60">
-              {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </div>
-          </div>
-        </div>
-
-        <h1 className="font-display text-5xl sm:text-6xl leading-[1.05]">
-          Welcome back,
-          <span className="block italic text-gradient-gold">{userName}.</span>
-        </h1>
-        <p className="text-muted-foreground/70 text-sm max-w-xl mt-2">
-          At your service. The agenda is set, the timer primed, the journal open.
-        </p>
-        <div className="divider-gold mt-5" />
-        <div className="mt-4">
-          <BackupRestore />
-        </div>
-      </div>
+      {/* ── Greeting (animated day/night sky) ── */}
+      <SkyGreeting now={now} userName={userName} />
 
       <ChallengeHeader
         habits={habits}
