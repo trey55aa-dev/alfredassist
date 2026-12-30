@@ -12,7 +12,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { greeting, todayKey } from "@/lib/alfred";
+import { todayKey } from "@/lib/alfred";
 import { Goal, progressPct, daysUntil } from "@/lib/goals";
 import {
   STREAK_KEY,
@@ -46,6 +46,7 @@ import { GoalEmoji } from "@/components/GoalEmoji";
 import { OnboardingWizard, ONBOARDED_KEY } from "@/components/OnboardingWizard";
 import { AlfredBriefing } from "@/components/AlfredBriefing";
 import { ChallengeHeader } from "@/components/ChallengeHeader";
+import { WinsJar } from "@/components/WinsJar";
 
 const SNAP_KEY = "alfred.goals.dailySnap";
 
@@ -289,11 +290,11 @@ export default function Dashboard() {
         </div>
 
         <h1 className="font-display text-5xl sm:text-6xl leading-[1.05]">
-          {greeting(now)},
+          Welcome back,
           <span className="block italic text-gradient-gold">{userName}.</span>
         </h1>
         <p className="text-muted-foreground/70 text-sm max-w-xl mt-2">
-          Your daily protocol awaits. The agenda is set, the timer primed, the journal open.
+          At your service. The agenda is set, the timer primed, the journal open.
         </p>
         <div className="divider-gold mt-5" />
         <div className="mt-4">
@@ -316,6 +317,11 @@ export default function Dashboard() {
       {/* ── Today's Targets ── */}
       <section>
         <TodayGoalsCard goals={goals} onQuickLog={handleQuickLog} />
+      </section>
+
+      {/* ── The Wins Jar ── */}
+      <section>
+        <WinsJar />
       </section>
 
       {/* ── Daily Protocol + Streak (side by side on lg) ── */}

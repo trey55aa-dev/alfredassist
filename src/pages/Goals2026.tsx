@@ -99,6 +99,8 @@ import { BooksPanel } from "@/components/BooksPanel";
 import { buildSchedule, STATUS_META } from "@/lib/planSchedule";
 import type { BrainEntry } from "./BrainDump";
 import { cn } from "@/lib/utils";
+import { GoalConstellation } from "@/components/GoalConstellation";
+import { LifeWheel } from "@/components/LifeWheel";
 
 const CATEGORY_META: Record<GoalCategory, { icon: typeof Dumbbell; tint: string }> = {
   Body: { icon: Dumbbell, tint: "text-teal" },
@@ -241,6 +243,14 @@ export default function Goals2026() {
           </div>
         }
       />
+
+      {/* Neon planner hero: the year as a constellation + life wheel */}
+      {safeGoals.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <GoalConstellation goals={safeGoals} />
+          <LifeWheel goals={safeGoals} />
+        </div>
+      )}
 
       {/* Overall */}
       <Card className="p-6 bg-gradient-card border-border">

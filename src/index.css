@@ -485,3 +485,31 @@ select {
   box-shadow: 0 0 0 1px hsl(var(--gold) / 0.3), 0 0 12px hsl(var(--gold) / 0.12);
   border-color: hsl(var(--gold) / 0.35) !important;
 }
+
+/* Wins Jar — a token dropping into the jar */
+@keyframes win-drop {
+  0%   { transform: translateY(-230px) scale(0.6); opacity: 0; }
+  60%  { opacity: 1; }
+  80%  { transform: translateY(6px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ── Neon planner aesthetic (video-2 inspired; violet accent, themeable later) ── */
+:root {
+  --neon: 275 85% 70%;
+  --neon-2: 320 80% 68%;
+  --neon-3: 205 85% 65%;
+}
+.neon-panel {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% -10%, hsl(275 55% 15% / 0.75), transparent 60%),
+    linear-gradient(160deg, hsl(262 30% 10%) 0%, hsl(268 38% 6%) 100%);
+  border: 1px solid hsl(var(--neon) / 0.28);
+  box-shadow: inset 0 1px 0 hsl(var(--neon) / 0.14), 0 28px 70px -30px hsl(var(--neon) / 0.45);
+}
+@keyframes neon-pulse {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+.neon-pulse { animation: neon-pulse 3.2s ease-in-out infinite; }
