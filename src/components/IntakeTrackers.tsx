@@ -70,6 +70,22 @@ function shakerClipPath() {
   return "M26 23 h28 a5 5 0 0 1 5 5 v64 a8 8 0 0 1 -8 8 h-22 a8 8 0 0 1 -8 -8 v-64 a5 5 0 0 1 5 -5 z";
 }
 
+/** A seamless wavy surface: a filled body under an undulating top edge.
+ *  Spans x −80…80 (double width) so a −40px loop repeats seamlessly. */
+function wavePaths(baseY: number): { fill: string; top: string } {
+  const A = 2.6; // amplitude
+  const W = 20; // half-period
+  let top = `M -80 ${baseY}`;
+  let up = true;
+  for (let x = -80; x < 80; x += W) {
+    const cx = x + W / 2;
+    const cy = up ? baseY - A : baseY + A;
+    top += ` Q ${cx} ${cy} ${x + W} ${baseY}`;
+    up = !up;
+  }
+  return { top, fill: `${top} L 80 ${baseY + 24} L -80 ${baseY + 24} Z` };
+}
+
 function Vessel({
   kind,
   count,
@@ -88,6 +104,7 @@ function Vessel({
   const p = PALETTE[kind];
   const clipId = `clip-${kind}`;
   const gradId = `grad-${kind}`;
+  const wave = wavePaths(topY);
 
   return (
     <svg
@@ -103,7 +120,7 @@ function Vessel({
         <clipPath id={clipId}>
           <path d={kind === "water" ? glassClipPath() : shakerClipPath()} />
         </clipPath>
-        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="112">
           <stop offset="0%" stopColor={p.liquid[0]} />
           <stop offset="100%" stopColor={p.liquid[1]} />
         </linearGradient>
@@ -112,16 +129,44 @@ function Vessel({
       {/* empty vessel fill (faint) */}
       <g clipPath={`url(#${clipId})`}>
         <rect x="0" y="0" width="80" height="112" fill={p.liquid[1]} opacity="0.1" />
-        {/* liquid — a full-height rect translated down to reveal only pct */}
+        {/* liquid — a full-height body translated down to reveal only pct */}
         <g
           style={{
             transform: `translateY(${translate}px)`,
             transition: "transform 0.5s cubic-bezier(.3,.8,.3,1)",
           }}
         >
-          <rect x="0" y={topY} width="80" height={range + 12} fill={`url(#${gradId})`} />
-          {/* surface highlight */}
-          <rect x="0" y={topY} width="80" height="3" fill={p.surface} opacity="0.9" />
+          <rect x="0" y={topY + 1} width="80" height={range + 24} fill={`url(#${gradId})`} />
+          {/* living surface — an undulating wave that drifts sideways */}
+          <g className="intake-wave">
+            <path d={wave.fill} fill={`url(#${gradId})`} />
+            <path
+              d={wave.top}
+              fill="none"
+              stroke={p.surface}
+              strokeWidth="2"
+              strokeLinecap="round"
+              opacity="0.85"
+            />
+          </g>
+          {/* rising bubbles (water only) */}
+          {kind === "water" && pct > 0.12 &&
+            [
+              { cx: 30, delay: 0, r: 1.8 },
+              { cx: 45, delay: 900, r: 1.3 },
+              { cx: 52, delay: 1700, r: 2.1 },
+              { cx: 38, delay: 2500, r: 1.5 },
+            ].map((b, i) => (
+              <circle
+                key={i}
+                className="intake-bubble"
+                cx={b.cx}
+                cy={topY + 34}
+                r={b.r}
+                fill={p.surface}
+                style={{ animationDelay: `${b.delay}ms` }}
+              />
+            ))}
         </g>
       </g>
 
