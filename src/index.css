@@ -612,3 +612,13 @@ select {
   .intake-wave, .intake-bubble { animation: none; }
   .intake-bubble { display: none; }
 }
+
+/* ── Floating money card ── */
+.float-card { animation: float-card 6.5s ease-in-out infinite; will-change: transform; }
+@keyframes float-card {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-card { animation: none; }
+}
