@@ -101,6 +101,7 @@ import type { BrainEntry } from "./BrainDump";
 import { cn } from "@/lib/utils";
 import { GoalConstellation } from "@/components/GoalConstellation";
 import { LifeWheel } from "@/components/LifeWheel";
+import { MoneyInsights } from "@/components/MoneyInsights";
 
 const CATEGORY_META: Record<GoalCategory, { icon: typeof Dumbbell; tint: string }> = {
   Body: { icon: Dumbbell, tint: "text-teal" },
@@ -251,6 +252,9 @@ export default function Goals2026() {
           <LifeWheel goals={safeGoals} />
         </div>
       )}
+
+      {/* Money objectives — interactive charts */}
+      <MoneyInsights goals={safeGoals} />
 
       {/* Overall */}
       <Card className="p-6 bg-gradient-card border-border">
