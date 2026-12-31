@@ -1,53 +1,88 @@
+import { Flame, Zap } from "lucide-react";
 import { SkyScene, phaseOf, greetingFor } from "@/components/SkyScene";
 
 /* ─────────────────────────────────────────────────────────
-   SKY GREETING — a dark, tactical horizon behind a clean,
-   modern greeting. The scene (sun/moon orb, neon ridges, HUD
-   grid, comms tower) tracks the real hour; the header just
-   says the time of day and your name.
+   SKY GREETING — a moody illustrated landscape behind a clean
+   greeting. The scene (sun/moon, lake, cottage, flowers in
+   bloom) tracks the real hour. Name-forward hero on the left;
+   streak + XP in the top-right, like a planner banner.
 ───────────────────────────────────────────────────────── */
 
-export function SkyGreeting({ now, userName }: { now: Date; userName: string }) {
+export function SkyGreeting({
+  now,
+  userName,
+  streak = 0,
+  xpToday = 0,
+  bloomed = 0,
+  bloomTotal = 0,
+}: {
+  now: Date;
+  userName: string;
+  streak?: number;
+  xpToday?: number;
+  bloomed?: number;
+  bloomTotal?: number;
+}) {
   const h = now.getHours() + now.getMinutes() / 60;
   const phase = phaseOf(h);
   const greet = greetingFor(phase);
+  const dateStr = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/10] sm:aspect-[2/1]">
-        {/* Illustrated landscape */}
-        <SkyScene phase={phase} h={h} />
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/11] sm:aspect-[21/9]">
+      {/* Illustrated landscape */}
+      <SkyScene phase={phase} h={h} />
 
-        {/* Legibility scrim behind the text (top-left) */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(105deg, rgba(5,6,20,0.55) 0%, rgba(5,6,20,0.28) 38%, transparent 62%)",
-          }}
-        />
+      {/* Legibility scrim behind the text (top-left + base) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(115deg, rgba(4,6,16,0.6) 0%, rgba(4,6,16,0.25) 42%, transparent 66%)",
+        }}
+      />
 
-        {/* Content */}
-        <div className="relative h-full flex flex-col justify-between p-5 sm:p-7">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/85">
-              {now.toLocaleDateString(undefined, { weekday: "long" })}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-white/50" />
-            <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] text-white/65">
-              {now.toLocaleDateString(undefined, { month: "long", day: "numeric" })}
-            </span>
-          </div>
-
-          <div>
-            <h1 className="font-display text-4xl sm:text-5xl leading-[1.05] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
+      {/* Content */}
+      <div className="relative h-full flex flex-col justify-between p-5 sm:p-7">
+        <div className="flex items-start justify-between gap-3">
+          {/* hero */}
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl sm:text-5xl leading-[1.04] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]">
               {greet},
               <span className="block italic text-gradient-gold">{userName}.</span>
             </h1>
-            <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-white/60 mt-2">
-              {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · at your service
+            <p className="text-[11px] sm:text-sm text-white/70 mt-1.5">
+              {dateStr}
+              {bloomTotal > 0 && (
+                <>
+                  {" · "}
+                  <span className="text-white/90">
+                    {bloomed} of {bloomTotal} in bloom
+                  </span>
+                </>
+              )}
             </p>
           </div>
+
+          {/* streak + XP chips */}
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/10 px-2.5 py-1">
+              <Flame className="h-3.5 w-3.5 text-amber-400" />
+              <span className="font-mono text-[11px] text-amber-100 tabular-nums">{streak}</span>
+              <span className="font-mono text-[9px] text-white/50 uppercase tracking-wider">days</span>
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/10 px-2.5 py-1">
+              <Zap className="h-3.5 w-3.5 text-teal-300" />
+              <span className="font-mono text-[11px] text-teal-100 tabular-nums">{xpToday}</span>
+              <span className="font-mono text-[9px] text-white/50 uppercase tracking-wider">XP today</span>
+            </span>
+          </div>
         </div>
+
+        <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-white/55">
+          {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · at your service
+        </p>
       </div>
+    </div>
   );
 }

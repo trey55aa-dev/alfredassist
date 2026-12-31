@@ -205,17 +205,18 @@ function Vessel({
         </g>
       )}
 
-      {/* glass highlight + neon outline */}
+      {/* glass highlights (two soft streaks) + a clean glass rim */}
       <g clipPath={`url(#${clipId})`}>
-        <rect x="26" y="0" width="5" height="112" fill="#ffffff" opacity="0.12" />
+        <rect x="27" y="0" width="5" height="112" fill="#ffffff" opacity="0.16" />
+        <rect x="47" y="0" width="2.5" height="112" fill="#ffffff" opacity="0.08" />
       </g>
       <g
-        stroke={p.glow}
-        strokeOpacity="0.85"
-        strokeWidth="2.2"
+        stroke={p.surface}
+        strokeOpacity={met ? 0.85 : 0.5}
+        strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
-        style={{ filter: `drop-shadow(0 0 4px ${p.glow}66)` }}
+        style={met ? { filter: `drop-shadow(0 0 5px ${p.glow}55)` } : undefined}
       >
         {isWater ? <GlassShape /> : <ShakerShape />}
       </g>
@@ -466,7 +467,7 @@ function IntakeCard({
   );
 }
 
-export function IntakeTrackers() {
+export function IntakeTrackers({ stacked = false }: { stacked?: boolean }) {
   const entries = useIntake();
   const goals = useIntakeGoals();
   const rewards = useIntakeRewards();
@@ -475,23 +476,22 @@ export function IntakeTrackers() {
 
   return (
     <div
-      className="rounded-2xl p-4 border"
+      className="rounded-2xl p-4 border h-full"
       style={{
-        background: "linear-gradient(180deg, #080b0e 0%, #05070a 100%)",
-        borderColor: "hsl(195 40% 30% / 0.3)",
-        boxShadow: "0 0 40px -18px hsl(195 80% 50% / 0.25)",
+        background: "linear-gradient(180deg, #0b0d10 0%, #06080b 100%)",
+        borderColor: "hsl(210 25% 28% / 0.4)",
       }}
     >
       <div className="flex items-center gap-2 mb-3 px-1">
         <span
           className="h-2 w-2 rounded-full"
-          style={{ background: "#4db6f0", boxShadow: "0 0 8px #4db6f0" }}
+          style={{ background: "#5cc3f5", boxShadow: "0 0 8px #5cc3f5" }}
         />
         <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
           Today's intake
         </span>
       </div>
-      <div className="flex gap-3">
+      <div className={stacked ? "flex flex-col gap-3" : "flex gap-3"}>
         <IntakeCard kind="water" title="Water" emoji="💧" count={water} goal={goals.water} reward={rewards.water} />
         <IntakeCard kind="protein" title="Protein" emoji="🥤" count={protein} goal={goals.protein} reward={rewards.protein} />
       </div>

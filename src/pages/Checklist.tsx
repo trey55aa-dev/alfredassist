@@ -4,6 +4,7 @@ import { awardXp, makeUpMissedDay, XP_VALUES } from "@/lib/gamification";
 import { toast } from "sonner";
 import { Plus, Flame, Target as TargetIcon, ChevronRight, ArrowRight, Sparkles, Check } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { habitHue, plantStage, HabitPlant } from "@/components/habitVisual";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -445,53 +446,8 @@ function CadenceSection({
 }
 
 /* ---------- Habit card ---------- */
-
-// A stable, pleasant hue per habit so each card has its own tint.
-function habitHue(seed: string): number {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  // tactical palette only — cyan / green / amber / steel / orange (no pastels)
-  return [195, 145, 42, 210, 160, 30, 185][h % 7];
-}
-
-// Streak → growth stage (0 seed … 4 bloom).
-function plantStage(streak: number): number {
-  if (streak <= 0) return 0;
-  if (streak < 3) return 1;
-  if (streak < 7) return 2;
-  if (streak < 21) return 3;
-  return 4;
-}
-
-/** A segmented "level" core that charges up with the streak — lit from the
- *  bottom, glowing brighter once today is logged. Tactical, not floral. */
-function HabitPlant({ stage, color, watered }: { stage: number; color: string; watered: boolean }) {
-  const lit = stage + 1; // 1 (seed) … 5 (maxed)
-  return (
-    <div
-      className="flex flex-col-reverse gap-[3px] h-12 w-6"
-      aria-hidden="true"
-      title={`Level ${lit} of 5`}
-    >
-      {Array.from({ length: 5 }).map((_, i) => {
-        const on = i < lit;
-        return (
-          <div
-            key={i}
-            className="flex-1 rounded-[2px] transition-all"
-            style={{
-              background: on ? color : "hsl(220 14% 20%)",
-              opacity: on ? (watered ? 1 : 0.88) : 0.5,
-              boxShadow: on
-                ? `0 0 ${watered ? 9 : 5}px ${watered ? -1 : -2}px ${color}`
-                : undefined,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
+/* habitHue, plantStage and HabitPlant now live in @/components/habitVisual
+   so the dashboard grid and this page share one look. */
 
 function HabitRow({
   habit,
@@ -514,7 +470,7 @@ function HabitRow({
   const linkedGoal = goals.find((g) => g.id === habit.goalId);
 
   const hue = habitHue(habit.id || habit.title);
-  const accent = `hsl(${hue} 70% 64%)`;
+  const accent = `hsl(${hue} 58% 60%)`;
   const meta = linkedGoal ? linkedGoal.category : `${streak}-day streak`;
 
   return (

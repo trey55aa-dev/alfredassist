@@ -12,6 +12,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { getGamification } from "@/lib/gamification";
 import { todayKey } from "@/lib/alfred";
 import { Goal, progressPct, daysUntil } from "@/lib/goals";
 import {
@@ -26,16 +27,15 @@ import {
 import { SkyGreeting } from "@/components/SkyGreeting";
 import { BackupRestore } from "@/components/BackupRestore";
 import { IntakeTrackers } from "@/components/IntakeTrackers";
+import { HabitGardenGrid } from "@/components/HabitGardenGrid";
 import {
   Habit,
   HabitLog,
-  currentStreakFor,
   habitsAtRisk,
   isCompleteForPeriod,
   toggleHabitForToday,
 } from "@/lib/habits";
 import { applyHabitToggle } from "@/lib/habitToggle";
-import { HabitStepList } from "@/components/HabitStepList";
 import { useCloudHabits } from "@/hooks/useCloudHabits";
 import { useCloudGoals } from "@/hooks/useCloudGoals";
 import { RecoveryPanel } from "@/components/RecoveryPanel";
@@ -245,6 +245,17 @@ export default function Dashboard() {
   const longest = Math.max(longestStreak(streak), current);
   const week = last7Days(streak);
 
+  // XP earned today — summed from the gamification ledger (positive entries).
+  const xpToday = useMemo(() => {
+    const g = getGamification();
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return (g.xpLog ?? [])
+      .filter((e) => e.at >= start.getTime() && e.delta > 0)
+      .reduce((sum, e) => sum + e.delta, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, tasksDone]);
+
   const recoveries = useMemo(() => habitsAtRisk(habits, habitLogs), [habits, habitLogs]);
 
   // The stat-tile row (Tasks complete / Focus sessions / Brain dumps / Journal
@@ -271,7 +282,31 @@ export default function Dashboard() {
       <AlfredBriefing />
 
       {/* ── Greeting (animated day/night sky) ── */}
-      <SkyGreeting now={now} userName={userName} />
+      <SkyGreeting
+        now={now}
+        userName={userName}
+        streak={current}
+        xpToday={xpToday}
+        bloomed={tasksDone}
+        bloomTotal={tasksTotal}
+      />
+
+      {/* ── Habits garden + daily intake (video layout) ── */}
+      <section className="grid lg:grid-cols-5 gap-4">
+        <div className="lg:col-span-3">
+          <HabitGardenGrid
+            habits={dailyHabits}
+            logs={habitLogs}
+            onToggle={handleToggleHabit}
+            done={tasksDone}
+            total={tasksTotal}
+            max={6}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <IntakeTrackers stacked />
+        </div>
+      </section>
 
       <ChallengeHeader
         habits={habits}
@@ -283,11 +318,6 @@ export default function Dashboard() {
       {/* Right now / Up next */}
       <section>
         <TodayNowNext />
-      </section>
-
-      {/* ── Daily intake (water + protein) ── */}
-      <section>
-        <IntakeTrackers />
       </section>
 
       {/* ── Today's Targets ── */}
@@ -343,54 +373,6 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Mini habit list */}
-          {dailyHabits.length > 0 && (
-            <div className="mt-5 space-y-1.5">
-              {dailyHabits.slice(0, 5).map((h) => {
-                const done = isCompleteForPeriod(h, habitLogs);
-                // Each habit carries its own streak — computed from its logs,
-                // not read off the habit record (which never held one).
-                const streak = currentStreakFor(h, habitLogs);
-                return (
-                  <div key={h.id} className="py-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleHabit(h)}
-                      aria-pressed={done}
-                      className="flex w-full items-center gap-3 rounded-md text-left hover:bg-background/30 transition-colors"
-                    >
-                      <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${done ? "bg-teal border-teal" : "border-border/50"}`}>
-                        {done && <span className="text-primary-foreground text-[10px] font-bold">✓</span>}
-                      </div>
-                      <span className={`text-sm transition-colors ${done ? "line-through text-muted-foreground/40" : "text-foreground/80"}`}>
-                        {h.title}
-                      </span>
-                      {streak > 0 && (
-                        <span
-                          title={`${streak}-day streak`}
-                          className="ml-auto font-mono text-[9px] text-gold/70 shrink-0"
-                        >
-                          🔥 {streak}
-                        </span>
-                      )}
-                    </button>
-                    <div className="pl-8">
-                      <HabitStepList
-                        habit={h}
-                        habitDone={done}
-                        onHabitShouldToggle={() => handleToggleHabit(h)}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-              {dailyHabits.length > 5 && (
-                <p className="font-mono text-[9px] text-muted-foreground/50 tracking-wider pl-8">
-                  +{dailyHabits.length - 5} more in checklist
-                </p>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Streak */}
