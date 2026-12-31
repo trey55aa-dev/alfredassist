@@ -24,6 +24,7 @@ import {
   reconcileToday,
 } from "@/lib/streak";
 import { SkyGreeting } from "@/components/SkyGreeting";
+import { BackupRestore } from "@/components/BackupRestore";
 import { IntakeTrackers } from "@/components/IntakeTrackers";
 import {
   Habit,
@@ -539,6 +540,14 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
+
+      {/* Footer — data export / import, out of the way */}
+      <footer className="pt-2 border-t border-white/5">
+        <p className="font-mono text-[9px] tracking-[0.25em] uppercase text-muted-foreground/50 mb-2">
+          Your data
+        </p>
+        <BackupRestore />
+      </footer>
     </div>
   );
 }

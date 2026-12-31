@@ -63,16 +63,23 @@ export function WinsJar({ newestId }: { newestId?: string }) {
   };
 
   return (
-    <div className="neon-panel relative overflow-hidden rounded-3xl p-6 sm:p-7">
+    <div
+      className="relative overflow-hidden rounded-3xl p-6 sm:p-7 border"
+      style={{
+        background: "linear-gradient(180deg, #0a0b08 0%, #06070a 100%)",
+        borderColor: "hsl(42 60% 40% / 0.28)",
+        boxShadow: "0 0 44px -20px hsl(42 90% 55% / 0.3)",
+      }}
+    >
       <div className="relative flex items-start justify-between gap-4">
         <div>
-          <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.3em] uppercase text-violet-300/70 mb-2">
+          <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.3em] uppercase text-amber-300/70 mb-2">
             <Sparkles className="h-3 w-3" /> The Wins Jar
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl text-violet-50 leading-tight">
+          <h2 className="font-display text-2xl sm:text-3xl text-foreground leading-tight">
             {wins.length === 0 ? "Drop your first win" : "Look how far you've come"}
           </h2>
-          <p className="text-sm text-violet-100/55 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {wins.length === 0
               ? "Every win — big or small — earns a glowing bead."
               : `${wins.length} win${wins.length === 1 ? "" : "s"} and counting${
@@ -95,8 +102,8 @@ export function WinsJar({ newestId }: { newestId?: string }) {
               <rect x={BODY.x} y={BODY.y} width={BODY.w} height={BODY.h} rx={BODY.rx} />
             </clipPath>
             <linearGradient id="jar-glass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="hsl(275 50% 35% / 0.3)" />
-              <stop offset="100%" stopColor="hsl(260 45% 18% / 0.25)" />
+              <stop offset="0%" stopColor="hsl(200 20% 32% / 0.28)" />
+              <stop offset="100%" stopColor="hsl(210 25% 12% / 0.22)" />
             </linearGradient>
             <filter id="win-glow" x="-60%" y="-60%" width="220%" height="220%">
               <feGaussianBlur stdDeviation="2.4" result="b" />
@@ -108,8 +115,8 @@ export function WinsJar({ newestId }: { newestId?: string }) {
           </defs>
 
           {/* lid */}
-          <rect x={64} y={16} width={112} height={24} rx={9} fill="hsl(275 45% 58%)" />
-          <rect x={78} y={34} width={84} height={12} rx={4} fill="hsl(275 40% 48%)" />
+          <rect x={64} y={16} width={112} height={24} rx={9} fill="hsl(42 70% 50%)" />
+          <rect x={78} y={34} width={84} height={12} rx={4} fill="hsl(38 62% 42%)" />
 
           {/* glass body */}
           <rect
@@ -119,7 +126,7 @@ export function WinsJar({ newestId }: { newestId?: string }) {
             height={BODY.h}
             rx={BODY.rx}
             fill="url(#jar-glass)"
-            stroke="hsl(var(--neon))"
+            stroke="hsl(42 90% 55%)"
             strokeOpacity={0.6}
             strokeWidth={2.5}
             filter="url(#win-glow)"
@@ -150,7 +157,7 @@ export function WinsJar({ newestId }: { newestId?: string }) {
       </div>
 
       {overflow > 0 && (
-        <p className="relative text-center font-mono text-[10px] tracking-[0.2em] uppercase text-violet-200/45 -mt-2 mb-1">
+        <p className="relative text-center font-mono text-[10px] tracking-[0.2em] uppercase text-amber-200/40 -mt-2 mb-1">
           + {overflow} more glowing below
         </p>
       )}
@@ -166,14 +173,14 @@ export function WinsJar({ newestId }: { newestId?: string }) {
           maxLength={80}
           placeholder="What did you win today?"
           aria-label="Describe your win"
-          className="flex-1 min-w-0 rounded-full border border-violet-400/25 bg-black/30 px-4 py-2.5 text-sm text-violet-50 placeholder:text-violet-200/35 outline-none transition focus:border-[hsl(var(--neon))] focus:bg-black/40"
+          className="flex-1 min-w-0 rounded-full border border-amber-400/20 bg-black/30 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-amber-400/70 focus:bg-black/40"
         />
         <button
           type="button"
           onClick={submit}
           disabled={!draft.trim()}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium text-violet-50 transition disabled:opacity-40"
-          style={{ background: "linear-gradient(135deg, hsl(var(--neon)) 0%, hsl(var(--neon-2)) 100%)" }}
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-black/85 transition disabled:opacity-40"
+          style={{ background: "linear-gradient(135deg, hsl(42 92% 58%) 0%, hsl(32 85% 48%) 100%)" }}
         >
           <Plus className="h-4 w-4" /> Add
         </button>
@@ -188,11 +195,11 @@ export function WinsJar({ newestId }: { newestId?: string }) {
               type="button"
               onClick={() => removeWin(w.id)}
               title="Tap to remove this win"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-violet-400/15 bg-white/[0.04] px-2.5 py-1 text-[11px] text-violet-100/80 transition hover:bg-white/[0.08]"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-foreground/80 transition hover:bg-white/[0.08]"
             >
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: w.color, boxShadow: `0 0 6px ${w.color}` }} />
               <span className="max-w-[140px] truncate">{w.label}</span>
-              <span className="text-violet-200/30 group-hover:text-violet-100/70">×</span>
+              <span className="text-muted-foreground/40 group-hover:text-foreground/70">×</span>
             </button>
           ))}
         </div>

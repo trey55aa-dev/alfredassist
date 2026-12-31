@@ -1,10 +1,9 @@
-import { BackupRestore } from "@/components/BackupRestore";
 import { SkyScene, phaseOf, greetingFor } from "@/components/SkyScene";
 
 /* ─────────────────────────────────────────────────────────
-   SKY GREETING — an illustrated day/night landscape behind a
-   clean, modern greeting. The scene (sun/moon, sky, cottage
-   lights, wildflowers) tracks the real hour; the header just
+   SKY GREETING — a dark, tactical horizon behind a clean,
+   modern greeting. The scene (sun/moon orb, neon ridges, HUD
+   grid, comms tower) tracks the real hour; the header just
    says the time of day and your name.
 ───────────────────────────────────────────────────────── */
 
@@ -14,8 +13,7 @@ export function SkyGreeting({ now, userName }: { now: Date; userName: string }) 
   const greet = greetingFor(phase);
 
   return (
-    <div className="space-y-1">
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/10] sm:aspect-[2/1]">
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/10] sm:aspect-[2/1]">
         {/* Illustrated landscape */}
         <SkyScene phase={phase} h={h} />
 
@@ -51,11 +49,5 @@ export function SkyGreeting({ now, userName }: { now: Date; userName: string }) 
           </div>
         </div>
       </div>
-
-      <div className="divider-gold mt-5" />
-      <div className="mt-4">
-        <BackupRestore />
-      </div>
-    </div>
   );
 }
