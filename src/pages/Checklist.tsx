@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Plus, Flame, Target as TargetIcon, ChevronRight, ArrowRight, Sparkles, Check } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { habitHue, plantStage, HabitPlant } from "@/components/habitVisual";
+import { useTilt } from "@/components/TiltCard";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -472,16 +473,21 @@ function HabitRow({
   const hue = habitHue(habit.id || habit.title);
   const accent = `hsl(${hue} 58% 60%)`;
   const meta = linkedGoal ? linkedGoal.category : `${streak}-day streak`;
+  const tilt = useTilt<HTMLLIElement>();
 
   return (
     <li
-      className="relative rounded-2xl border p-3 overflow-hidden transition-all"
+      ref={tilt.ref}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
+      className="relative rounded-2xl border p-3 overflow-hidden"
       style={{
         background: done
           ? `linear-gradient(160deg, hsl(${hue} 45% 13%), hsl(${hue} 40% 9%))`
           : `linear-gradient(160deg, hsl(${hue} 32% 11%), hsl(${hue} 28% 8%))`,
         borderColor: done ? `hsl(${hue} 60% 45% / 0.6)` : `hsl(${hue} 40% 30% / 0.45)`,
         boxShadow: done ? `0 0 20px -8px hsl(${hue} 70% 50% / 0.6)` : undefined,
+        ...tilt.style,
       }}
     >
       {/* top: check circle + streak */}

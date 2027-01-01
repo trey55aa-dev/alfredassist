@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Check, Plus, ArrowRight } from "lucide-react";
 import { Habit, HabitLog, currentStreakFor, isCompleteForPeriod } from "@/lib/habits";
 import { habitHue, plantStage, HabitPlant } from "@/components/habitVisual";
+import { TiltCard } from "@/components/TiltCard";
 
 /* ─────────────────────────────────────────────────────────
    HABIT GARDEN GRID — the dashboard's "Habits" panel, a grid
@@ -28,7 +29,7 @@ function HabitMini({
       type="button"
       onClick={() => onToggle(habit)}
       aria-pressed={done}
-      className="relative flex flex-col justify-between text-left rounded-2xl border p-3 min-h-[116px] transition-all active:scale-[0.98]"
+      className="relative flex flex-col justify-between text-left rounded-2xl border p-3 min-h-[116px] w-full h-full transition-colors active:scale-[0.98]"
       style={{
         background: done
           ? `linear-gradient(160deg, hsl(${hue} 45% 13%), hsl(${hue} 40% 9%))`
@@ -108,7 +109,9 @@ export function HabitGardenGrid({
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {shown.map((h) => (
-            <HabitMini key={h.id} habit={h} logs={logs} onToggle={onToggle} />
+            <TiltCard key={h.id}>
+              <HabitMini habit={h} logs={logs} onToggle={onToggle} />
+            </TiltCard>
           ))}
         </div>
       )}

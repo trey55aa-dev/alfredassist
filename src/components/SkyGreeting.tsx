@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Flame, Zap } from "lucide-react";
 import { SkyScene, phaseOf, greetingFor } from "@/components/SkyScene";
 
@@ -28,8 +29,37 @@ export function SkyGreeting({
   const greet = greetingFor(phase);
   const dateStr = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
+  // Pointer-driven parallax — sets CSS vars the scene layers read (no re-render).
+  const ref = useRef<HTMLDivElement>(null);
+  const raf = useRef<number | undefined>(undefined);
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 2; // -1 … 1
+    const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (raf.current) cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      el.style.setProperty("--par-x", (x * 8).toFixed(2));
+      el.style.setProperty("--par-y", (y * 8).toFixed(2));
+    });
+  };
+  const resetParallax = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--par-x", "0");
+    el.style.setProperty("--par-y", "0");
+  };
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/11] sm:aspect-[21/9]">
+    <div
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={resetParallax}
+      className="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl aspect-[16/11] sm:aspect-[21/9]"
+    >
       {/* Illustrated landscape */}
       <SkyScene phase={phase} h={h} />
 

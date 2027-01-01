@@ -667,3 +667,11 @@ select {
   100% { transform: translateY(150px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .scene-sweep { animation: none; opacity: 0; } }
+
+/* ── Greeting parallax (2.5D depth; vars set by SkyGreeting on pointer move) ── */
+.sc-orb  { transform: translate(calc(var(--par-x,0) * -0.6px), calc(var(--par-y,0) * -0.4px)); transition: transform 0.2s ease-out; }
+.sc-mid  { transform: translate(calc(var(--par-x,0) *  0.5px), calc(var(--par-y,0) *  0.3px)); transition: transform 0.2s ease-out; }
+.sc-near { transform: translate(calc(var(--par-x,0) *  1.4px), calc(var(--par-y,0) *  0.8px)); transition: transform 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-orb, .sc-mid, .sc-near { transform: none !important; }
+}

@@ -232,16 +232,18 @@ export function SkyScene({ phase, h }: { phase: Phase; h: number }) {
       {/* stars */}
       {showStars && stars}
 
-      {/* orb glow + body */}
-      <circle cx={orbX} cy={orbY} r={orbR * 3.4} fill="url(#sc-glow)" className="scene-pulse" />
-      <circle cx={orbX} cy={orbY} r={orbR} fill="url(#sc-orb)" />
-      {p.fullMoon && (
-        <g opacity="0.14" fill={p.orb[1]}>
-          <circle cx={orbX - orbR * 0.3} cy={orbY - orbR * 0.2} r={orbR * 0.22} />
-          <circle cx={orbX + orbR * 0.35} cy={orbY + orbR * 0.1} r={orbR * 0.16} />
-          <circle cx={orbX + orbR * 0.05} cy={orbY + orbR * 0.4} r={orbR * 0.12} />
-        </g>
-      )}
+      {/* orb glow + body (parallax: far depth, drifts against the pointer) */}
+      <g className="sc-orb">
+        <circle cx={orbX} cy={orbY} r={orbR * 3.4} fill="url(#sc-glow)" className="scene-pulse" />
+        <circle cx={orbX} cy={orbY} r={orbR} fill="url(#sc-orb)" />
+        {p.fullMoon && (
+          <g opacity="0.14" fill={p.orb[1]}>
+            <circle cx={orbX - orbR * 0.3} cy={orbY - orbR * 0.2} r={orbR * 0.22} />
+            <circle cx={orbX + orbR * 0.35} cy={orbY + orbR * 0.1} r={orbR * 0.16} />
+            <circle cx={orbX + orbR * 0.05} cy={orbY + orbR * 0.4} r={orbR * 0.12} />
+          </g>
+        )}
+      </g>
 
       {/* clouds */}
       {showClouds && (
@@ -265,6 +267,8 @@ export function SkyScene({ phase, h }: { phase: Phase; h: number }) {
       {/* near hill (front) */}
       <path d="M0 196 Q 140 182 280 198 T 400 194 L400 240 L0 240 Z" fill={p.hillC} />
 
+      {/* pines + cottage (parallax: mid depth) */}
+      <g className="sc-mid">
       {/* pines on the mid hill */}
       <g fill={p.tree}>
         {[70, 88, 104].map((x, i) => (
@@ -293,12 +297,13 @@ export function SkyScene({ phase, h }: { phase: Phase; h: number }) {
         />
         {p.winLit && <ellipse cx="0" cy="9" rx="30" ry="15" fill="#ffcf7a" opacity="0.18" />}
       </g>
+      </g>
 
       {/* ground strip */}
       <rect x="0" y="224" width="400" height="16" fill={p.ground} />
 
-      {/* foreground flowers that "bloom" along the base */}
-      <g strokeLinecap="round">
+      {/* foreground flowers that "bloom" along the base (parallax: near depth) */}
+      <g strokeLinecap="round" className="sc-near">
         {FLOWERS.map(([x, hgt, c, r], i) => {
           const topY = 232 - hgt;
           return (
