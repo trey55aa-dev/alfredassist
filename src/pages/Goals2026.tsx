@@ -102,6 +102,7 @@ import { cn } from "@/lib/utils";
 import { GoalConstellation } from "@/components/GoalConstellation";
 import { LifeWheel } from "@/components/LifeWheel";
 import { MoneyInsights } from "@/components/MoneyInsights";
+import { MoneyDashboard } from "@/components/MoneyDashboard";
 
 const CATEGORY_META: Record<GoalCategory, { icon: typeof Dumbbell; tint: string }> = {
   Body: { icon: Dumbbell, tint: "text-teal" },
@@ -253,7 +254,8 @@ export default function Goals2026() {
         </div>
       )}
 
-      {/* Money objectives — interactive charts */}
+      {/* Money objectives — in-depth card dashboard + interactive charts */}
+      <MoneyDashboard goals={safeGoals} />
       <MoneyInsights goals={safeGoals} />
 
       {/* Overall */}
