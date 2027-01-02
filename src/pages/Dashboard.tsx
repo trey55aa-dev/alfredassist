@@ -28,6 +28,7 @@ import { SkyGreeting } from "@/components/SkyGreeting";
 import { BackupRestore } from "@/components/BackupRestore";
 import { IntakeTrackers } from "@/components/IntakeTrackers";
 import { HabitGardenGrid } from "@/components/HabitGardenGrid";
+import { DashboardStats } from "@/components/DashboardStats";
 import {
   Habit,
   HabitLog,
@@ -289,6 +290,15 @@ export default function Dashboard() {
         xpToday={xpToday}
         bloomed={tasksDone}
         bloomTotal={tasksTotal}
+      />
+
+      {/* ── Premium glass stat row (admin-dashboard style) ── */}
+      <DashboardStats
+        done={tasksDone}
+        total={tasksTotal}
+        streak={current}
+        xpToday={xpToday}
+        goalsActive={goals.filter((g) => !g.done).length}
       />
 
       {/* ── Habits garden + daily intake (video layout) ── */}
