@@ -1370,7 +1370,7 @@ function GoalRow({
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-gold transition-all duration-700"
+                    className="h-full bg-gold/40 transition-all duration-700"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -1895,7 +1895,7 @@ function PlanBody({
         </div>
         <div className="h-1 bg-background/50 rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-gold transition-all duration-700"
+            className="h-full bg-gold/40 transition-all duration-700"
             style={{ width: `${overallPct}%` }}
           />
         </div>

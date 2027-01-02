@@ -500,7 +500,7 @@ function XpBar() {
       </div>
       <div className="h-1 rounded-full bg-muted/40 overflow-hidden">
         <div
-          className="h-full bg-gradient-gold transition-all duration-700"
+          className="h-full bg-gold/40 transition-all duration-700"
           style={{ width: `${progress.pct}%` }}
         />
       </div>

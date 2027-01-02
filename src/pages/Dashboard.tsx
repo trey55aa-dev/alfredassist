@@ -259,6 +259,9 @@ export default function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, tasksDone]);
 
+  // Last-7-days XP log for the momentum chart.
+  const weekXpLog = useMemo(() => getGamification().xpLog ?? [], [now, tasksDone, xpToday]);
+
   const recoveries = useMemo(() => habitsAtRisk(habits, habitLogs), [habits, habitLogs]);
 
   // The stat-tile row (Tasks complete / Focus sessions / Brain dumps / Journal
@@ -304,7 +307,7 @@ export default function Dashboard() {
       {/* ── Glass chart row: weekly activity + goal breakdown ── */}
       <section className="grid lg:grid-cols-3 gap-3">
         <div className="lg:col-span-2">
-          <WeeklyActivityCard habits={dailyHabits} logs={habitLogs} />
+          <WeeklyActivityCard xpLog={weekXpLog} />
         </div>
         <div className="lg:col-span-1">
           <GoalBreakdownCard goals={goals} />
@@ -524,7 +527,7 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-1.5 bg-muted/50 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-gold transition-all duration-700" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-gold/40 transition-all duration-700" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="font-mono text-[9px] text-muted-foreground/60 whitespace-nowrap">
                       {pct}% · {days !== null ? (days < 0 ? "overdue" : `${days}d`) : g.category.toLowerCase()}
