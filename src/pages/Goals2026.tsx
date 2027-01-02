@@ -103,6 +103,7 @@ import { GoalConstellation } from "@/components/GoalConstellation";
 import { LifeWheel } from "@/components/LifeWheel";
 import { MoneyInsights } from "@/components/MoneyInsights";
 import { MoneyDashboard } from "@/components/MoneyDashboard";
+import { HoldToConfirm } from "@/components/HoldToConfirm";
 
 const CATEGORY_META: Record<GoalCategory, { icon: typeof Dumbbell; tint: string }> = {
   Body: { icon: Dumbbell, tint: "text-teal" },
@@ -227,21 +228,13 @@ export default function Goals2026() {
               error={cloudError}
             />
             <BackupRestore />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (
-                  confirm(
-                    "Clear all goals? This removes every goal on your account. You can re-add or load the template afterwards.",
-                  )
-                )
-                  setGoals([]);
-              }}
-              className="border-border text-muted-foreground hover:text-gold"
+            <HoldToConfirm
+              onConfirm={() => setGoals([])}
+              holdingLabel="Clearing…"
+              className="h-9 px-3 rounded-md border border-border text-sm text-muted-foreground hover:text-gold transition-colors"
             >
-              <RotateCcw className="h-3.5 w-3.5 mr-1" /> Clear all
-            </Button>
+              <RotateCcw className="h-3.5 w-3.5" /> Clear all
+            </HoldToConfirm>
           </div>
         }
       />

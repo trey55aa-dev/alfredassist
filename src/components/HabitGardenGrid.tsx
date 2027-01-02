@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Plus, ArrowRight } from "lucide-react";
 import { Habit, HabitLog, currentStreakFor, isCompleteForPeriod } from "@/lib/habits";
 import { habitHue, plantStage, HabitPlant } from "@/components/habitVisual";
 import { TiltCard } from "@/components/TiltCard";
+import { CheckBurst } from "@/components/CheckBurst";
 
 /* ─────────────────────────────────────────────────────────
    HABIT GARDEN GRID — the dashboard's "Habits" panel, a grid
@@ -23,11 +25,21 @@ function HabitMini({
   const streak = currentStreakFor(habit, logs);
   const hue = habitHue(habit.id || habit.title);
   const accent = `hsl(${hue} 58% 60%)`;
+  const [burst, setBurst] = useState(false);
+
+  const handleClick = () => {
+    if (!done) {
+      setBurst(false);
+      requestAnimationFrame(() => setBurst(true));
+      window.setTimeout(() => setBurst(false), 650);
+    }
+    onToggle(habit);
+  };
 
   return (
     <button
       type="button"
-      onClick={() => onToggle(habit)}
+      onClick={handleClick}
       aria-pressed={done}
       className="relative flex flex-col justify-between text-left rounded-2xl border p-3 min-h-[116px] w-full h-full transition-colors active:scale-[0.98]"
       style={{
@@ -39,11 +51,14 @@ function HabitMini({
       }}
     >
       <div className="flex items-start justify-between">
-        <span
-          className="h-6 w-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all"
-          style={{ borderColor: accent, background: done ? accent : "transparent" }}
-        >
-          {done && <Check className="h-3.5 w-3.5 text-black/80" strokeWidth={3} />}
+        <span className="relative shrink-0">
+          <span
+            className={`h-6 w-6 rounded-full border-2 flex items-center justify-center transition-all ${burst ? "check-pop" : ""}`}
+            style={{ borderColor: accent, background: done ? accent : "transparent" }}
+          >
+            {done && <Check className="h-3.5 w-3.5 text-black/80" strokeWidth={3} />}
+          </span>
+          <CheckBurst show={burst} color={accent} />
         </span>
         {streak > 0 && (
           <span className="font-mono text-[10px] tabular-nums" style={{ color: accent }}>

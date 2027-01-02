@@ -675,3 +675,37 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .sc-orb, .sc-mid, .sc-near { transform: none !important; }
 }
+
+/* ── Habit check burst (live feedback on completion) ── */
+.check-pop { animation: check-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes check-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.38); }
+  70%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.check-ripple {
+  position: absolute; inset: 0; border-radius: 9999px;
+  border: 2px solid var(--burst-c, hsl(var(--gold)));
+  animation: check-ripple 0.6s ease-out both; pointer-events: none;
+}
+@keyframes check-ripple {
+  0%   { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.check-spark {
+  position: absolute; top: 50%; left: 50%; width: 4px; height: 4px;
+  margin: -2px 0 0 -2px; border-radius: 9999px; background: var(--burst-c, hsl(var(--gold)));
+  animation: check-spark 0.58s ease-out both; pointer-events: none;
+}
+@keyframes check-spark {
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-pop { animation: none; }
+  .check-ripple, .check-spark { display: none; }
+}
+
+/* ── Hold-to-confirm sweep ── */
+.hold-fill { transition: width 0s linear; }

@@ -6,6 +6,7 @@ import { Plus, Flame, Target as TargetIcon, ChevronRight, ArrowRight, Sparkles, 
 import { PageHeader } from "@/components/PageHeader";
 import { habitHue, plantStage, HabitPlant } from "@/components/habitVisual";
 import { useTilt } from "@/components/TiltCard";
+import { CheckBurst } from "@/components/CheckBurst";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -474,6 +475,15 @@ function HabitRow({
   const accent = `hsl(${hue} 58% 60%)`;
   const meta = linkedGoal ? linkedGoal.category : `${streak}-day streak`;
   const tilt = useTilt<HTMLLIElement>();
+  const [burst, setBurst] = useState(false);
+  const handleToggle = () => {
+    if (!done) {
+      setBurst(false);
+      requestAnimationFrame(() => setBurst(true));
+      window.setTimeout(() => setBurst(false), 650);
+    }
+    onToggle();
+  };
 
   return (
     <li
@@ -492,18 +502,21 @@ function HabitRow({
     >
       {/* top: check circle + streak */}
       <div className="flex items-start justify-between mb-1">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={done ? `Mark ${habit.title} not done` : `Mark ${habit.title} done`}
-          className="h-7 w-7 rounded-full flex items-center justify-center border-2 transition-all active:scale-90"
-          style={{
-            borderColor: accent,
-            background: done ? accent : "transparent",
-          }}
-        >
-          {done && <Check className="h-4 w-4 text-background" strokeWidth={3} />}
-        </button>
+        <span className="relative">
+          <button
+            type="button"
+            onClick={handleToggle}
+            aria-label={done ? `Mark ${habit.title} not done` : `Mark ${habit.title} done`}
+            className={`h-7 w-7 rounded-full flex items-center justify-center border-2 transition-all active:scale-90 ${burst ? "check-pop" : ""}`}
+            style={{
+              borderColor: accent,
+              background: done ? accent : "transparent",
+            }}
+          >
+            {done && <Check className="h-4 w-4 text-background" strokeWidth={3} />}
+          </button>
+          <CheckBurst show={burst} color={accent} />
+        </span>
         <span
           className="inline-flex items-center gap-0.5 font-mono text-[11px] tracking-wider"
           style={{ color: streak > 0 ? accent : "hsl(var(--muted-foreground))" }}
