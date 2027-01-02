@@ -24,11 +24,13 @@ import {
   last7Days,
   reconcileToday,
 } from "@/lib/streak";
-import { SkyGreeting } from "@/components/SkyGreeting";
+import { DashboardGreeting } from "@/components/DashboardGreeting";
 import { BackupRestore } from "@/components/BackupRestore";
 import { IntakeTrackers } from "@/components/IntakeTrackers";
 import { HabitGardenGrid } from "@/components/HabitGardenGrid";
 import { DashboardStats } from "@/components/DashboardStats";
+import { WeeklyActivityCard } from "@/components/WeeklyActivityCard";
+import { GoalBreakdownCard } from "@/components/GoalBreakdownCard";
 import {
   Habit,
   HabitLog,
@@ -118,7 +120,7 @@ function TodayGoalsCard({
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-1.5 bg-muted/50 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-gold transition-all duration-700" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-gold/40 transition-all duration-700" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="font-mono text-[9px] text-muted-foreground/60 shrink-0 tabular-nums">
                     {fmtGoalVal(g.current ?? 0, g.unit)} / {fmtGoalVal(g.target!, g.unit)}
@@ -282,12 +284,10 @@ export default function Dashboard() {
       {/* Proactive Alfred — self-appearing morning briefing / evening review */}
       <AlfredBriefing />
 
-      {/* ── Greeting (animated day/night sky) ── */}
-      <SkyGreeting
+      {/* ── Greeting (clean premium header, admin-dashboard style) ── */}
+      <DashboardGreeting
         now={now}
         userName={userName}
-        streak={current}
-        xpToday={xpToday}
         bloomed={tasksDone}
         bloomTotal={tasksTotal}
       />
@@ -300,6 +300,16 @@ export default function Dashboard() {
         xpToday={xpToday}
         goalsActive={goals.filter((g) => !g.done).length}
       />
+
+      {/* ── Glass chart row: weekly activity + goal breakdown ── */}
+      <section className="grid lg:grid-cols-3 gap-3">
+        <div className="lg:col-span-2">
+          <WeeklyActivityCard habits={dailyHabits} logs={habitLogs} />
+        </div>
+        <div className="lg:col-span-1">
+          <GoalBreakdownCard goals={goals} />
+        </div>
+      </section>
 
       {/* ── Habits garden + daily intake (video layout) ── */}
       <section className="grid lg:grid-cols-5 gap-4">

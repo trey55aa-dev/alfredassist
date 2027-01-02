@@ -320,7 +320,7 @@ function GoalDailyTasks({
           <h3 className="font-display text-2xl">Move every goal forward</h3>
         </div>
         <div className="text-right shrink-0">
-          <div className="font-display text-3xl text-gold leading-none">
+          <div className="font-display text-3xl text-foreground leading-none">
             {doneCount}
             <span className="text-muted-foreground/40 text-xl">/{active.length}</span>
           </div>
@@ -352,10 +352,10 @@ function GoalDailyTasks({
               <GoalEmoji goal={g} className="text-lg shrink-0" />
               <Link to="/goals-2026" className="flex-1 min-w-0 group">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-sm ${done ? "line-through text-muted-foreground" : "text-foreground group-hover:text-gold transition-colors"}`}>
+                  <span className={`text-sm ${done ? "line-through text-muted-foreground" : "text-foreground group-hover:text-gold/90 transition-colors"}`}>
                     {g.title}
                   </span>
-                  <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-gold/60">{g.category}</span>
+                  <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground">{g.category}</span>
                 </div>
                 <div className={`font-mono text-[10px] mt-0.5 ${hint ? "text-muted-foreground" : "text-muted-foreground/45"}`}>
                   {hint ?? "make a move today"}
@@ -363,7 +363,7 @@ function GoalDailyTasks({
                 {measurable && (
                   <div className="mt-1.5 flex items-center gap-2">
                     <div className="flex-1 h-1 bg-muted/60 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-gold transition-all duration-700" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-gold/40 transition-all duration-700" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="font-mono text-[9px] text-muted-foreground/70">{pct}%</span>
                   </div>
